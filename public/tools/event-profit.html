@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Profit Calculator · TheDripRoom6ix Members</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#141210; --panel2:#1b1812; --line:#2e2718; --gold:#d4a73a; --gold2:#f2d27a;
+    --muted:#a99560; --text:#ece7db; --dim:#8a8170; --red:#e0563f; --green:#4fbf6a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 18px 80px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .kicker{font-size:11px;letter-spacing:4px;color:var(--gold);font-weight:700;text-transform:uppercase}
+  h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(38px,7vw,64px);line-height:.95;margin:6px 0 0;letter-spacing:.5px}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--dim);font-size:14px;margin-top:8px;max-width:520px}
+  .member{border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:3px;padding:8px 12px;font-weight:700}
+  .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+  @media (max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);padding:20px;margin-bottom:18px}
+  .card h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:1px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  .card h2 .n{font-family:Inter;font-size:11px;font-weight:700;color:#0a0a0a;background:var(--gold);padding:3px 7px;letter-spacing:1px}
+  .hint{color:var(--dim);font-size:12.5px;margin:0 0 14px}
+  .row{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;margin:14px 0}
+  .row label{font-size:13.5px;font-weight:600}
+  .row label small{display:block;color:var(--dim);font-weight:400;font-size:11.5px}
+  .num{display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line)}
+  .num span{color:var(--muted);font-size:13px;padding-left:9px}
+  .num input{width:100%;min-width:0;background:transparent;border:0;color:var(--gold2);font:700 15px Inter;padding:9px 6px;outline:none;text-align:right}
+  .num .pc{padding:0 8px 0 0}
+  @media (max-width:520px){.num input{font-size:14px;padding:9px 4px}.tier{grid-template-columns:1.1fr .9fr .9fr 22px}.cost{grid-template-columns:1.4fr 52px 1fr 22px}.partner{grid-template-columns:1.2fr 84px 1fr 22px}}
+  .num:focus-within{border-color:var(--gold)}
+  input[type=range]{grid-column:1/-1;width:100%;-webkit-appearance:none;appearance:none;height:4px;background:linear-gradient(90deg,var(--gold) var(--p,50%),var(--line) var(--p,50%));outline:none;margin-top:-4px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);border:3px solid #0a0a0a;box-shadow:0 0 0 1px var(--gold);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid #0a0a0a;cursor:pointer}
+  .tiers{display:grid;gap:8px}
+  .tier{display:grid;grid-template-columns:1.2fr 1fr 1fr 28px;gap:8px;align-items:center}
+  .tier.head{font-size:10.5px;letter-spacing:2px;color:var(--muted);font-weight:700}
+  .tier input.name, .cost input.name, .partner input.name{background:var(--panel2);border:1px solid var(--line);color:var(--text);font:500 13.5px Inter;padding:9px;outline:none;width:100%}
+  .tier input.name:focus,.cost input.name:focus,.partner input.name:focus{border-color:var(--gold)}
+  .x{background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer;padding:0}
+  .x:hover{color:var(--red)}
+  .add{margin-top:10px;background:none;border:1px dashed var(--muted);color:var(--gold);font:700 11px Inter;letter-spacing:2px;padding:9px 12px;cursor:pointer;width:100%}
+  .add:hover{border-color:var(--gold);background:var(--panel2)}
+  .costs{display:grid;gap:8px}
+  .cost{display:grid;grid-template-columns:1.6fr 60px 1fr 28px;gap:8px;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:600 11.5px Inter;padding:6px 10px;cursor:pointer;border-radius:20px}
+  .chip:hover{border-color:var(--gold);color:var(--gold)}
+  .sticky{position:sticky;top:14px}
+  .result{background:linear-gradient(180deg,#19150c,#100e09);border:1px solid var(--gold);padding:22px}
+  .rl{font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:700}
+  .profit{font-family:Anton,Impact,sans-serif;font-size:clamp(48px,9vw,72px);line-height:1;margin:6px 0 2px;transition:color .25s}
+  .verdict{display:inline-block;font:700 12px Inter;letter-spacing:3px;padding:7px 12px;margin-top:8px}
+  .v-good{background:var(--green);color:#06140a}.v-mid{background:var(--gold);color:#0a0a0a}.v-bad{background:var(--red);color:#1a0703}
+  .vmsg{color:var(--text);font-size:13.5px;margin:12px 0 0;line-height:1.5}
+  .meter{position:relative;height:14px;background:var(--panel2);border:1px solid var(--line);margin:20px 0 6px}
+  .meter .fill{position:absolute;left:0;top:0;bottom:0;background:var(--gold);transition:width .3s,background .3s}
+  .meter .be{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff}
+  .meter-l{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);padding:12px}
+  .stat b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;color:var(--gold2);letter-spacing:.5px}
+  .stat span{font-size:11.5px;color:var(--dim)}
+  .chart{margin-top:20px}
+  .bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:150px;border-bottom:1px solid var(--line);position:relative}
+  .zero{position:absolute;left:0;right:0;border-top:1px dashed var(--dim)}
+  .barcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+  .bar{width:100%;max-width:56px;transition:height .3s;position:absolute}
+  .bar.pos{background:var(--gold)}.bar.neg{background:var(--red)}
+  .blabels b{display:block;font:700 12px Inter;color:var(--text);margin-bottom:2px}
+  .blabels b.neg{color:var(--red)}
+  .blabels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:11px;color:var(--dim);margin-top:6px}
+  .cta{margin-top:18px;border:1px solid var(--gold);padding:14px;display:none}
+  .cta.show{display:block}
+  .cta p{margin:0 0 10px;font-size:13.5px}
+  .btn{display:inline-block;background:var(--gold);color:#0a0a0a;font:700 12px Inter;letter-spacing:2px;padding:11px 14px;text-decoration:none;border:0;cursor:pointer}
+  .btn.ghost{background:none;color:var(--gold);border:1px solid var(--gold)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .partners{display:grid;gap:8px}
+  .partner{display:grid;grid-template-columns:1.4fr 92px 1fr 28px;gap:8px;align-items:center}
+  .pay{font:700 14px Inter;color:var(--gold2);text-align:right}
+  .warn{font-size:12px;color:var(--red);margin-top:8px;min-height:16px}
+  .breakdown{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  .breakdown td{padding:7px 0;border-bottom:1px solid var(--line)}
+  .breakdown td:last-child{text-align:right;font-weight:700}
+  .breakdown tr.t td{color:var(--gold);border-bottom:0;padding-top:10px}
+  .mbar{display:none}
+  @media (max-width:880px){.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0d0b07;border-top:1px solid var(--gold);padding:10px 16px;align-items:center;justify-content:space-between;gap:10px}.mbar b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px}.mbar .verdict{margin:0;font-size:10px;padding:6px 8px}.mbar .btn{padding:8px 10px;font-size:10px}.wrap{padding-bottom:110px}.sticky{position:static}}
+  @media print{.mbar{display:none!important}}
+  footer{margin-top:30px;color:var(--dim);font-size:12px;text-align:center}
+  footer a{color:var(--gold)}
+  @media print{
+    body{background:#fff;color:#000}
+    .card,.result,.stat{background:#fff!important;border-color:#bbb!important;color:#000}
+    input[type=range],.add,.chips,.x,.actions,.cta,.member{display:none!important}
+    .sticky{position:static}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">The Event Executive · Free Tool</div>
+      <h1>EVENT PROFIT <span>CALCULATOR</span></h1>
+      <p class="sub">Run your numbers before you book. Drag, type, and see if the night makes money.</p>
+    </div>
+    <div class="member">◆ FREE TOOL</div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT: INPUTS -->
+    <div>
+      <div class="card">
+        <h2><span class="n">01</span> THE ROOM</h2>
+        <p class="hint">How big is the venue, and how full do you expect it?</p>
+        <div class="row">
+          <label for="cap">Venue capacity<small>Max people the venue holds</small></label>
+          <div class="num"><input id="cap" type="number" min="0" inputmode="numeric"></div>
+          <input type="range" id="capR" min="25" max="1500" step="5" data-for="cap">
+        </div>
+        <div class="row">
+          <label for="turn">Expected turnout<small>% of capacity you think you'll sell</small></label>
+          <div class="num"><input id="turn" type="number" min="0" max="100" inputmode="numeric"><span class="pc">%</span></div>
+          <input type="range" id="turnR" min="0" max="100" step="1" data-for="turn">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">02</span> TICKETS</h2>
+        <p class="hint">Set your tiers and what share of tickets sells at each price. The mix must add to 100%.</p>
+        <div class="tiers" id="tiers">
+          <div class="tier head"><div>TIER</div><div>PRICE</div><div>% OF SALES</div><div></div></div>
+        </div>
+        <div class="warn" id="tierWarn"></div>
+        <button class="add" id="addTier">+ ADD TIER</button>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">03</span> OTHER INCOME</h2>
+        <p class="hint">Money that comes in no matter how many tickets you sell.</p>
+        <div class="row">
+          <label for="spons">Sponsors<small>Cash from partners</small></label>
+          <div class="num"><span>$</span><input id="spons" type="number" min="0" inputmode="numeric"></div>
+          <input type="range" id="sponsR" min="0" max="5000" step="50" data-for="spons">
+        </div>
+        <div class="row">
+          <label for="otherInc">Other<small>Vendor tables, bar share, merch</small></label>
+          <div class="num"><span>$</span><input id="otherInc" type="number" min="0" inputmode="numeric"></div>
+          <input type="range" id="otherIncR" min="0" max="5000" step="50" data-for="otherInc">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">04</span> COSTS</h2>
+        <p class="hint">Everything you pay to make the night happen. Qty × rate.</p>
+        <div class="tier head cost" style="display:grid"><div>COST</div><div>QTY</div><div>RATE</div><div></div></div>
+        <div class="costs" id="costs" style="margin-top:8px"></div>
+        <div class="chips" id="chips"></div>
+        <button class="add" id="addCost">+ ADD COST</button>
+        <div class="row" style="margin-top:20px">
+          <label for="fee">Ticket + payment fees<small>Check your platform's current fee</small></label>
+          <div class="num"><input id="fee" type="number" min="0" max="30" step="0.5" inputmode="decimal"><span class="pc">%</span></div>
+          <input type="range" id="feeR" min="0" max="15" step="0.5" data-for="fee">
+        </div>
+        <div class="row">
+          <label for="vsplit">Venue door split<small>% of ticket money the venue takes</small></label>
+          <div class="num"><input id="vsplit" type="number" min="0" max="100" inputmode="numeric"><span class="pc">%</span></div>
+          <input type="range" id="vsplitR" min="0" max="60" step="5" data-for="vsplit">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">05</span> PAYOUT SPLIT</h2>
+        <p class="hint">Staff are paid in Costs. This splits what's left between partners.</p>
+        <div class="row" style="margin-top:0">
+          <label for="reinvest">Reinvest in next event<small>% held back before splitting</small></label>
+          <div class="num"><input id="reinvest" type="number" min="0" max="100" inputmode="numeric"><span class="pc">%</span></div>
+          <input type="range" id="reinvestR" min="0" max="50" step="5" data-for="reinvest">
+        </div>
+        <div class="tier head partner" style="display:grid"><div>PARTNER</div><div>SPLIT %</div><div style="text-align:right">PAYOUT</div><div></div></div>
+        <div class="partners" id="partners" style="margin-top:8px"></div>
+        <div class="warn" id="partWarn"></div>
+        <button class="add" id="addPartner">+ ADD PARTNER</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div class="sticky">
+      <div class="result" id="results">
+        <div class="rl">PROJECTED PROFIT</div>
+        <div class="profit" id="profit">$0</div>
+        <div id="verdict" class="verdict v-mid">—</div>
+        <p class="vmsg" id="vmsg"></p>
+
+        <div class="meter"><div class="fill" id="fill"></div><div class="be" id="beMark"></div></div>
+        <div class="meter-l"><span>0 tickets</span><span id="beLbl">Break-even</span><span id="capLbl">Capacity</span></div>
+
+        <div class="stats">
+          <div class="stat"><b id="sBE">0</b><span>tickets to break even</span></div>
+          <div class="stat"><b id="sSold">0</b><span>tickets you expect to sell</span></div>
+          <div class="stat"><b id="sRev">$0</b><span>total revenue</span></div>
+          <div class="stat"><b id="sCost">$0</b><span>total costs</span></div>
+        </div>
+
+        <div class="chart">
+          <div class="rl" style="margin-bottom:10px">PROFIT IF TURNOUT IS…</div>
+          <div class="bars" id="bars"></div>
+          <div class="blabels" id="blabels"></div>
+        </div>
+
+        <table class="breakdown" id="breakdown"></table>
+
+        <div class="cta" id="cta">
+          <p id="ctaMsg"></p>
+          <a class="btn" href="/services?service=Consultation#book" target="_top">REQUEST A CONSULTATION · $50/HR</a>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="print">FULL BREAKDOWN (PDF)</button>
+          <button class="btn ghost" id="reset">RESET</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mbar" id="mbar"><div><div class="rl">PROFIT</div><b id="mProfit">$0</b></div><div id="mVerdict" class="verdict v-mid">—</div><a href="#results" class="btn ghost">RESULTS ↓</a></div>
+  <footer>Built by <a href="/" target="_top">TheDripRoom6ix</a> · Part of The Event Executive series · Numbers are estimates — always confirm fees and deals.</footer>
+</div>
+
+<script>
+(function(){
+  const KEY = "dr6_profit_calc_v1";
+  const DEFAULTS = {
+    cap: 250, turn: 80, spons: 300, otherInc: 0, fee: 6, vsplit: 0, reinvest: 10,
+    tiers: [["Early bird",15,25],["Regular",20,45],["Final release",25,20],["Door",30,10]],
+    costs: [["Venue rental",1,0],["DJ",1,200],["Host / MC",1,100],["Talent / performers",2,150],["Security",2,150],["Door staff",2,80],["Photographer",1,150],["Decor",1,250],["Promo / ads",1,100]],
+    partners: [["You",60],["Partner",40]]
+  };
+  const CHIPS = [["Videographer",1,150],["Event staff",2,80],["Printing / signage",1,50],["Equipment rental",1,0],["Balloons",1,150],["Misc buffer",1,100]];
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ S = null; }
+  if(!S) S = JSON.parse(JSON.stringify(DEFAULTS));
+  const $ = id => document.getElementById(id);
+  const money = v => { const r = Math.round(v); return (r<0?"-":"") + "$" + Math.abs(r).toLocaleString(); };
+  const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+
+  // simple fields with sliders
+  const FIELDS = ["cap","turn","spons","otherInc","fee","vsplit","reinvest"];
+  function paintRange(r){ const p = (num(r.value)-num(r.min))/(num(r.max)-num(r.min))*100; r.style.setProperty("--p", Math.max(0,Math.min(100,p))+"%"); }
+  FIELDS.forEach(f => {
+    const i = $(f), r = $(f+"R");
+    i.value = S[f]; r.value = S[f]; paintRange(r);
+    i.addEventListener("input", () => { S[f] = num(i.value); r.value = S[f]; paintRange(r); calc(); });
+    r.addEventListener("input", () => { S[f] = num(r.value); i.value = S[f]; paintRange(r); calc(); });
+  });
+
+  function listRender(boxId, arr, tpl, onChange){
+    const box = $(boxId);
+    box.querySelectorAll(".dyn").forEach(n => n.remove());
+    arr.forEach((row, idx) => {
+      const el = document.createElement("div");
+      el.className = tpl.cls + " dyn";
+      el.innerHTML = tpl.html(row);
+      el.querySelectorAll("input").forEach((inp, k) => {
+        inp.addEventListener("input", () => { arr[idx][k] = k===0 ? inp.value : num(inp.value); onChange(); });
+      });
+      el.querySelector(".x").addEventListener("click", () => { arr.splice(idx,1); renderAll(); });
+      box.appendChild(el);
+    });
+  }
+  const TIER = { cls:"tier", html: r => `<input class="name" value="${esc(r[0])}" aria-label="Tier name"><div class="num"><span>$</span><input type="number" min="0" value="${r[1]}" inputmode="decimal" aria-label="Price"></div><div class="num"><input type="number" min="0" max="100" value="${r[2]}" inputmode="numeric" aria-label="Percent of sales"><span class="pc">%</span></div><button class="x" aria-label="Remove">×</button>` };
+  const COST = { cls:"cost", html: r => `<input class="name" value="${esc(r[0])}" aria-label="Cost name"><div class="num"><input type="number" min="0" value="${r[1]}" inputmode="numeric" aria-label="Quantity"></div><div class="num"><span>$</span><input type="number" min="0" value="${r[2]}" inputmode="decimal" aria-label="Rate"></div><button class="x" aria-label="Remove">×</button>` };
+  const PART = { cls:"partner", html: r => `<input class="name" value="${esc(r[0])}" aria-label="Partner name"><div class="num"><input type="number" min="0" max="100" value="${r[1]}" inputmode="numeric" aria-label="Split percent"><span class="pc">%</span></div><div class="pay">$0</div><button class="x" aria-label="Remove">×</button>` };
+
+  function renderChips(){
+    const c = $("chips"); c.innerHTML = "";
+    CHIPS.filter(ch => !S.costs.some(x => x[0]===ch[0])).forEach(ch => {
+      const b = document.createElement("button"); b.className="chip"; b.textContent = "+ " + ch[0];
+      b.onclick = () => { S.costs.push(ch.slice()); renderAll(); };
+      c.appendChild(b);
+    });
+  }
+  function renderAll(){
+    listRender("tiers", S.tiers, TIER, calc);
+    listRender("costs", S.costs, COST, calc);
+    listRender("partners", S.partners, PART, calc);
+    renderChips(); calc();
+  }
+  $("addTier").onclick = () => { S.tiers.push(["New tier",20,0]); renderAll(); };
+  $("addCost").onclick = () => { S.costs.push(["New cost",1,0]); renderAll(); };
+  $("addPartner").onclick = () => { S.partners.push(["Partner",0]); renderAll(); };
+  $("print").onclick = () => window.dr6RequestPdf();
+  $("reset").onclick = () => { if(confirmReset()){ S = JSON.parse(JSON.stringify(DEFAULTS)); FIELDS.forEach(f => { $(f).value=S[f]; $(f+"R").value=S[f]; paintRange($(f+"R")); }); renderAll(); } };
+  let resetArmed = false;
+  function confirmReset(){ // two-tap reset, no browser dialog
+    const b = $("reset");
+    if(resetArmed){ resetArmed=false; b.textContent="RESET"; return true; }
+    resetArmed = true; b.textContent = "TAP AGAIN TO RESET";
+    setTimeout(() => { resetArmed=false; b.textContent="RESET"; }, 2500);
+    return false;
+  }
+
+  function model(turnPct){
+    const sold = Math.round(S.cap * turnPct/100);
+    const mix = S.tiers.reduce((a,t)=>a+num(t[2]),0) || 1;
+    const avg = S.tiers.reduce((a,t)=>a+num(t[1])*num(t[2]),0) / mix;
+    const ticketRev = sold * avg;
+    const other = num(S.spons) + num(S.otherInc);
+    const fixed = S.costs.reduce((a,c)=>a+num(c[1])*num(c[2]),0);
+    const fees = ticketRev * num(S.fee)/100;
+    const venue = ticketRev * num(S.vsplit)/100;
+    const profit = ticketRev + other - fixed - fees - venue;
+    const netPer = avg * (1 - num(S.fee)/100 - num(S.vsplit)/100);
+    const be = netPer > 0 ? Math.max(0, Math.ceil((fixed - other)/netPer)) : Infinity;
+    return {sold, avg, ticketRev, other, fixed, fees, venue, profit, be, rev: ticketRev+other, cost: fixed+fees+venue};
+  }
+
+  function calc(){
+    save();
+    const m = model(num(S.turn));
+    const mixTotal = S.tiers.reduce((a,t)=>a+num(t[2]),0);
+    $("tierWarn").textContent = S.tiers.length && Math.round(mixTotal)!==100 ? `Your mix adds to ${Math.round(mixTotal)}%. It should add to 100%.` : "";
+
+    const p = $("profit"); p.textContent = money(m.profit);
+    p.style.color = m.profit > 0 ? "var(--green)" : m.profit < 0 ? "var(--red)" : "var(--gold)";
+    $("mProfit").textContent = money(m.profit); $("mProfit").style.color = p.style.color;
+
+    const v = $("verdict"), msg = $("vmsg"), beCap = isFinite(m.be) && S.cap ? m.be / S.cap : 1;
+    if(!isFinite(m.be) || m.be > S.cap){ v.className="verdict v-bad"; v.textContent="DON'T BOOK IT YET"; msg.textContent="Even a sold-out room doesn't cover your costs. Cut costs, raise prices, or renegotiate the venue deal."; }
+    else if(m.profit < 0){ v.className="verdict v-bad"; v.textContent="RENEGOTIATE"; msg.textContent=`You need ${m.be.toLocaleString()} tickets to break even but you're expecting ${m.sold.toLocaleString()}. Close the gap before you sign.`; }
+    else if(beCap > 0.5){ v.className="verdict v-mid"; v.textContent="TIGHT — PUSH PROMO"; msg.textContent=`You profit, but you need over half the room (${Math.round(beCap*100)}%) just to break even. Promo has to land.`; }
+    else { v.className="verdict v-good"; v.textContent="BOOK IT"; msg.textContent=`You break even at ${Math.round(beCap*100)}% capacity. Every ticket after #${m.be.toLocaleString()} is profit.`; }
+
+    $("mVerdict").className = v.className; $("mVerdict").textContent = v.textContent;
+    const cap = Math.max(1, S.cap);
+    const f = $("fill"); f.style.width = Math.min(100, m.sold/cap*100) + "%";
+    f.style.background = m.sold >= m.be ? "var(--green)" : "var(--red)";
+    const bm = $("beMark"); bm.style.display = isFinite(m.be) && m.be <= cap ? "block" : "none"; bm.style.left = Math.min(100, m.be/cap*100) + "%";
+    $("beLbl").textContent = isFinite(m.be) ? `Break-even: ${m.be.toLocaleString()}` : "No break-even";
+    $("capLbl").textContent = `${cap.toLocaleString()}`;
+
+    $("sBE").textContent = isFinite(m.be) ? m.be.toLocaleString() : "—";
+    $("sSold").textContent = m.sold.toLocaleString();
+    $("sRev").textContent = money(m.rev);
+    $("sCost").textContent = money(m.cost);
+
+    // scenarios
+    const sc = [25,50,75,100].map(t => model(t).profit);
+    const max = Math.max(1, ...sc.map(Math.abs));
+    const hasNeg = sc.some(x=>x<0), hasPos = sc.some(x=>x>0);
+    const H = 150, zeroY = hasNeg && hasPos ? H * (Math.max(...sc) / (Math.max(...sc) - Math.min(...sc))) : (hasNeg ? 0 : H);
+    const scale = hasNeg && hasPos ? H / (Math.max(...sc) - Math.min(...sc)) : H / max;
+    const bars = $("bars"); bars.innerHTML = `<div class="zero" style="top:${zeroY}px"></div>`;
+    sc.forEach(val => {
+      const h = Math.abs(val) * scale * 0.88;
+      const col = document.createElement("div"); col.className = "barcol";
+      const pos = val >= 0;
+      const top = pos ? zeroY - h : zeroY;
+      col.innerHTML = `<div class="bar ${pos?"pos":"neg"}" style="top:${top}px;height:${Math.max(2,h)}px"></div>`;
+      bars.appendChild(col);
+    });
+    $("blabels").innerHTML = sc.map((val,i)=>`<div><b class="${val<0?"neg":""}">${money(val)}</b>${[25,50,75,100][i]}%</div>`).join("");
+
+    // breakdown
+    $("breakdown").innerHTML =
+      `<tr><td>Ticket sales (${m.sold.toLocaleString()} × ${money(m.avg)} avg)</td><td>${money(m.ticketRev)}</td></tr>
+       <tr><td>Sponsors + other income</td><td>${money(m.other)}</td></tr>
+       <tr><td>Costs</td><td>${money(-m.fixed)}</td></tr>
+       <tr><td>Ticket + payment fees</td><td>${money(-m.fees)}</td></tr>
+       <tr><td>Venue door split</td><td>${money(-m.venue)}</td></tr>
+       <tr class="t"><td>PROFIT</td><td>${money(m.profit)}</td></tr>`;
+
+    // payouts
+    const pool = Math.max(0, m.profit) * (1 - num(S.reinvest)/100);
+    const pays = document.querySelectorAll("#partners .pay");
+    S.partners.forEach((pt,i) => { if(pays[i]) pays[i].textContent = money(pool * num(pt[1])/100); });
+    const ps = S.partners.reduce((a,pt)=>a+num(pt[1]),0);
+    $("partWarn").textContent = S.partners.length && Math.round(ps)!==100 ? `Splits add to ${Math.round(ps)}%. They should add to 100%.` : (m.profit<=0 ? "No profit to split yet." : "");
+
+    // promo CTA
+    const cta = $("cta");
+    if(isFinite(m.be) && (beCap > 0.5 || m.profit < 0)){
+      cta.classList.add("show");
+      $("ctaMsg").textContent = `You need ${m.be.toLocaleString()} people through the door. Book a 1-hour consultation and we'll go through your numbers, your venue deal and how to fill the room.`;
+    } else cta.classList.remove("show");
+  }
+
+  renderAll();
+})();
+</script>
+
+<div class="print-head" id="printHead"></div>
+<style>
+  .print-head{display:none}
+  html.in-hub footer{display:none}
+  @media print{
+    .print-head{display:block;border-bottom:2px solid #d4a73a;padding:0 0 10px;margin:0 0 18px;font-family:Inter,Arial,sans-serif;color:#000}
+    .print-head b{font-size:18px;letter-spacing:2px}
+    .print-head span{display:block;font-size:11px;color:#555;margin-top:4px}
+  }
+</style>
+<script>
+(function(){
+  var inHub = window.parent !== window;
+  if(inHub) document.documentElement.classList.add('in-hub');
+  window.dr6RequestPdf = function(){
+    if(inHub) parent.postMessage({dr6:'pdf'}, '*'); else window.print();
+  };
+  window.addEventListener('message', function(e){
+    if(!e.data || e.data.dr6 !== 'print') return;
+    var d = new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+    var who = (e.data.name || '').replace(/[<>&"]/g,'');
+    document.getElementById('printHead').innerHTML =
+      '<b>THEDRIPROOM6IX · FULL BREAKDOWN</b><span>' + (who ? 'Prepared for ' + who + ' · ' : '') + d + ' · thedriproom6ix.com</span>';
+    setTimeout(function(){ window.print(); }, 60);
+  });
+})();
+</script>
+</body>
+</html>

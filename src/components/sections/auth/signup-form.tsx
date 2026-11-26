@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
@@ -14,8 +15,23 @@ import { SupabaseNotConfigured } from "@/components/sections/auth/supabase-not-c
 import { createClient } from "@/lib/supabase/client";
 import { signUpSchema, type SignUpFormValues } from "@/lib/schemas";
 
+export const SIGNUP_ROLES = [
+  "Artist",
+  "Promoter / event host",
+  "Creator / videographer / photographer",
+  "Manager",
+  "Fan / supporter",
+  "Other",
+];
+
+/** Same-site paths only (e.g. "/tools#check"); anything else falls back to the dashboard. */
+export function safeNext(raw: string | null): string | null {
+  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : null;
+}
+
 export function SignUpForm() {
   const supabase = createClient();
+  const next = safeNext(useSearchParams().get("next"));
   const [serverError, setServerError] = useState<string | null>(null);
   const [emailSent, setEmailSent] = useState(false);
 
@@ -35,8 +51,14 @@ export function SignUpForm() {
       email: values.email,
       password: values.password,
       options: {
-        data: { display_name: values.displayName },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        // role + opt-in are saved on the account (Supabase → Authentication → Users → user metadata)
+        data: {
+          display_name: values.displayName,
+          role: values.role || null,
+          marketing_opt_in: Boolean(values.marketingOptIn),
+          signup_source: next ?? "signup",
+        },
+        emailRedirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`,
       },
     });
     if (error) {
@@ -44,7 +66,7 @@ export function SignUpForm() {
       return;
     }
     if (data.session) {
-      window.location.href = "/dashboard";
+      window.location.href = next ?? "/dashboard";
       return;
     }
     setEmailSent(true);
@@ -96,6 +118,29 @@ export function SignUpForm() {
           )}
         </div>
 
+        <div className="space-y-1.5">
+          <Label htmlFor="role">
+            I&apos;m a <span className="font-normal text-text-secondary">(optional)</span>
+          </Label>
+          <select
+            id="role"
+            defaultValue=""
+            {...register("role")}
+            className="flex h-11 w-full rounded-lg border border-border bg-surface px-4 text-sm text-white focus-visible:border-drip-500 focus-visible:outline-none"
+          >
+            <option value="">Choose one</option>
+            {SIGNUP_ROLES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </div>
+        <label className="flex items-start gap-2.5 text-xs leading-relaxed text-text-secondary">
+          <input type="checkbox" {...register("marketingOptIn")} className="mt-0.5 h-4 w-4 accent-[#5BC8F5]" />
+          Send me tools, templates, event drops and updates from TheDripRoom6ix. Unsubscribe anytime.
+        </label>
+
         {serverError && <p className="text-sm text-red-400">{serverError}</p>}
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
@@ -115,7 +160,10 @@ export function SignUpForm() {
 
       <p className="mt-6 text-center text-sm text-text-secondary">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-drip-500 hover:underline">
+        <Link
+          href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
+          className="font-semibold text-drip-500 hover:underline"
+        >
           Log in
         </Link>
       </p>

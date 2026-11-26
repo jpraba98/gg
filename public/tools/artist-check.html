@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist Readiness Score · TheDripRoom6ix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0a;--panel:#141210;--panel2:#1b1812;--line:#2e2718;--gold:#d4a73a;--gold2:#f2d27a;--muted:#a99560;--text:#ece7db;--dim:#8a8170;--red:#e0563f;--green:#4fbf6a;--amber:#e3a33a}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px;min-height:100vh;display:flex;flex-direction:column}
+  .kicker{font-size:11px;letter-spacing:4px;color:var(--gold);font-weight:700;text-transform:uppercase}
+  h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(44px,10vw,76px);line-height:.95;margin:10px 0 0;letter-spacing:.5px}
+  h1 span{color:var(--gold)}
+  .lead{color:var(--dim);font-size:15px;line-height:1.6;margin:16px 0 26px;max-width:520px}
+  .btn{display:inline-block;background:var(--gold);color:#0a0a0a;font:700 13px Inter;letter-spacing:2px;padding:15px 22px;text-decoration:none;border:0;cursor:pointer;text-align:center}
+  .btn:hover{background:var(--gold2)}
+  .btn.ghost{background:none;color:var(--gold);border:1px solid var(--gold)}
+  .btn.ghost:hover{background:var(--panel2)}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:12px;letter-spacing:1px}
+  .screen{display:none;flex:1}
+  .screen.on{display:block;animation:in .25s ease}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);letter-spacing:2px;font-weight:700}
+  .prog{height:4px;background:var(--line);margin:12px 0 30px}
+  .prog div{height:100%;background:var(--gold);transition:width .3s}
+  .cat{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:700}
+  .q{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:10px 0 8px;letter-spacing:.3px}
+  .why{color:var(--dim);font-size:14px;line-height:1.5;margin:0 0 24px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);padding:16px 18px;cursor:pointer;font:600 15px Inter;color:var(--text);text-align:left;width:100%}
+  .opt:hover{border-color:var(--gold);background:var(--panel2)}
+  .opt .k{flex:0 0 auto;width:28px;height:28px;border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .opt.sel{border-color:var(--gold);background:#231d10}
+  .opt.sel .k{background:var(--gold);color:#0a0a0a}
+  .nav{display:flex;justify-content:space-between;margin-top:22px}
+  .back{background:none;border:0;color:var(--dim);font:600 13px Inter;cursor:pointer;padding:8px 0}
+  .back:hover{color:var(--gold)}
+  .back[disabled]{visibility:hidden}
+  /* results */
+  .scorebox{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:linear-gradient(180deg,#19150c,#100e09);border:1px solid var(--gold);padding:24px;margin-top:16px}
+  @media (max-width:520px){.scorebox{grid-template-columns:1fr;text-align:center}.ring{margin:0 auto}}
+  .ring{position:relative;width:150px;height:150px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .val b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:52px;line-height:1}
+  .ring .val span{font-size:11px;color:var(--dim);letter-spacing:2px}
+  .level{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;letter-spacing:.5px;line-height:1.05}
+  .lmsg{color:var(--text);font-size:14.5px;line-height:1.55;margin:8px 0 0}
+  h3{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:700;margin:30px 0 12px}
+  .catrow{display:grid;grid-template-columns:120px 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+  .catrow .track{height:10px;background:var(--panel2);border:1px solid var(--line);position:relative}
+  .catrow .fill{position:absolute;left:0;top:0;bottom:0;transition:width .6s}
+  .catrow b{text-align:right}
+  .gap{background:var(--panel);border:1px solid var(--line);padding:14px 16px;margin-bottom:10px}
+  .gap b{display:block;font-size:14px;margin-bottom:4px}
+  .gap p{margin:0;color:var(--dim);font-size:13px;line-height:1.5}
+  .gap .tag{display:inline-block;font-size:10px;letter-spacing:2px;font-weight:700;color:var(--gold);margin-bottom:6px}
+  .rec{border:1px solid var(--gold);padding:20px;margin-top:10px;background:#120f09}
+  .rec .name{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.5px}
+  .rec .price{color:var(--gold);font:700 18px Inter;margin-left:8px}
+  .rec p{color:var(--text);font-size:14px;line-height:1.55;margin:8px 0 16px}
+  .rec .alt{color:var(--dim);font-size:12.5px;margin-top:14px}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .share{margin-top:26px;color:var(--dim);font-size:12.5px;text-align:center}
+  .share button{background:none;border:0;color:var(--gold);font:700 12.5px Inter;cursor:pointer;text-decoration:underline}
+  footer{margin-top:40px;color:var(--dim);font-size:12px;text-align:center}
+  footer a{color:var(--gold)}
+  @media print{
+    body,html{background:#fff!important;color:#000!important}
+    #intro,#quiz,footer,.share,.ctas,button{display:none!important}
+    .scorebox,.rec,.gap{background:#fff!important;border-color:#bbb!important;color:#000}
+    .lmsg,.rec p,.gap p,.catrow span{color:#222!important}
+    .wrap{min-height:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <section class="screen on" id="intro">
+    <div class="kicker">TheDripRoom6ix · Free Artist Check</div>
+    <h1>ARE YOU <span>READY</span> TO DROP?</h1>
+    <p class="lead">15 quick questions about your music, your business, your brand and your rollout. Get your readiness score, your biggest gaps, and exactly what to fix before you release.</p>
+    <button class="btn" id="start">START THE CHECK</button>
+    <div class="meta"><span>◆ 15 QUESTIONS</span><span>◆ 3 MINUTES</span><span>◆ INSTANT SCORE</span></div>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="screen" id="quiz">
+    <div class="top"><span id="qnum">1 / 15</span><span id="qcat"></span></div>
+    <div class="prog"><div id="bar"></div></div>
+    <div class="cat" id="cat"></div>
+    <div class="q" id="qtext"></div>
+    <p class="why" id="qwhy"></p>
+    <div class="opts" id="opts"></div>
+    <div class="nav"><button class="back" id="back">← Back</button></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="results">
+    <div class="kicker">Your Results</div>
+    <div class="scorebox">
+      <div class="ring">
+        <svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" stroke="#2e2718" stroke-width="12" fill="none"/><circle id="arc" cx="75" cy="75" r="64" stroke="#d4a73a" stroke-width="12" fill="none" stroke-linecap="butt" stroke-dasharray="402" stroke-dashoffset="402" style="transition:stroke-dashoffset 1s ease"/></svg>
+        <div class="val"><b id="score">0</b><span>OUT OF 100</span></div>
+      </div>
+      <div>
+        <div class="level" id="level"></div>
+        <p class="lmsg" id="lmsg"></p>
+      </div>
+    </div>
+
+    <h3>WHERE YOU STAND</h3>
+    <div id="cats"></div>
+
+    <h3>FIX THESE FIRST</h3>
+    <div id="gaps"></div>
+
+    <h3>YOUR NEXT MOVE</h3>
+    <div class="rec">
+      <div><span class="name" id="recName"></span><span class="price" id="recPrice"></span></div>
+      <p id="recWhy"></p>
+      <div class="ctas">
+        <a class="btn" id="cta1" href="/services?service=Consultation#book" target="_top">REQUEST A CONSULTATION</a>
+        <a class="btn ghost" id="cta2" href="/services" target="_top" style="display:none"></a>
+      </div>
+      <div class="alt" id="recAlt"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:24px"><button class="btn" onclick="dr6RequestPdf()">FULL BREAKDOWN (PDF)</button></div>
+    <div class="share">Not happy with your score? Fix the gaps and <button id="retake">take it again</button>.</div>
+  </section>
+
+  <footer>Built by <a href="/" target="_top">TheDripRoom6ix</a> · Toronto · Artists. Creators. Culture.</footer>
+</div>
+
+<script>
+(function(){
+  const CATS = { music:"The Music", business:"The Business", brand:"The Brand", rollout:"The Rollout", fans:"The Fans" };
+  // [category, question, why it matters, fix text, weight]
+  const Q = [
+    ["music","Is the song fully mixed and mastered?","A rough mix gets skipped by curators, blogs and DJs in seconds.","Get a professional mix and master before anything else. Everything else depends on the record sounding finished.",1.2],
+    ["music","Do you have clean, explicit and instrumental versions?","Radio, DJs and brands often need the clean or instrumental.","Ask your engineer for clean, explicit and instrumental bounces. It costs little now and a lot to fix later.",0.8],
+    ["music","Is the cover art done at 3000 × 3000?","Distributors reject the wrong size, and weak art kills clicks.","Lock the cover art at 3000 × 3000 px. It's the first thing anyone sees on every platform.",1],
+    ["business","Has everyone on the song signed a split sheet?","No split sheet means arguments and frozen money if the song takes off.","Get every writer and producer to sign a split sheet before release. The Artist Launch Toolkit has one ready to fill in.",1.3],
+    ["business","Are you registered with a PRO like SOCAN?","Streams pay the recording. Your PRO collects the songwriting money.","Register with SOCAN (or your PRO) and register this song. That's money you've already earned.",1.1],
+    ["business","Have you claimed Spotify for Artists and Apple Music for Artists?","You can't pitch to editors or read your data without them.","Claim your Spotify for Artists and Apple Music for Artists profiles today. It's free.",1],
+    ["business","Is your release uploaded to a distributor 3+ weeks before release day?","Spotify's editorial pitch needs the song uploaded before release.","Upload at least 3–4 weeks early so you can pitch to editors and set up pre-saves.",1.1],
+    ["brand","Do you have 3–5 good press photos?","Blogs, promoters and flyers all need a clean photo of you.","Book a short press shoot. 3–5 strong photos will cover you for every feature and flyer this year.",0.9],
+    ["brand","Do you have an up-to-date EPK?","Promoters and press decide in 30 seconds. Your EPK is what they look at.","Build a one-page EPK with your bio, numbers, latest music and contact. Use the EPK template to do it in an hour.",1],
+    ["brand","Do your handle, photo and bio match across every platform?","If people can't find you, they can't stream you.","Lock one name and handle, one profile photo and one bio across IG, TikTok, Spotify and YouTube.",0.7],
+    ["rollout","Do you have a release date with a plan for the 6 weeks before it?","Songs dropped with no runway get no attention.","Pick a date 6 weeks out and plan backwards: assets, upload, pitching, teasers, countdown.",1.3],
+    ["rollout","Do you have at least 10 pieces of content ready for this release?","One post on release day isn't a rollout.","Plan 10–12 pieces: snippets, behind the scenes, cover reveal, lyric clips, the story behind the song.",1.1],
+    ["rollout","Have you set aside money for promo?","Even great songs need a push to get in front of people.","Set a promo budget before release day, even a small one. Spend it where your fans already are.",1],
+    ["fans","Do you have a way to reach fans directly (email, text list, close friends)?","Algorithms change. A list you own doesn't.","Start a simple list: email, text or Close Friends. Even 50 real fans who get notified is a start.",0.9],
+    ["fans","Are you posting at least 3 times a week right now?","Fans forget fast. Momentum before release decides the first week.","Get to 3 posts a week before you drop. Consistency beats one viral attempt.",1]
+  ];
+  const ANS = [["YES","Yes, it's done",2],["KINDA","Kinda / in progress",1],["NO","Not yet",0]];
+  // ===== EDIT THESE: prices + links =====
+  // Consultation is the one offer pushed from this tool. When the Artist Launch
+  // Toolkit goes on sale, add it back here (name, price, url, btn) and set
+  // alt: "toolkit" on the RECS rows that should mention it.
+  const OFFERS = {
+    consult: { name:"1-HOUR CONSULTATION", price:"$50/HR", url:"/services?service=Consultation#book", btn:"REQUEST A CONSULTATION" }
+  };
+  // =======================================
+  const RECS = [
+    {min:0,  main:"consult", why:"Your foundation needs work before you spend a dollar on promo. In a 1-hour consultation we go through the gaps above together and build your plan in the right order: split sheets, registrations, assets, then the rollout."},
+    {min:40, main:"consult", why:"You're halfway there. In a 1-hour consultation we close the gaps above, lock your 6-week rollout and make sure nothing costs you streams or money on release day."},
+    {min:65, main:"consult", why:"Your foundation is solid. Now it's strategy. In a 1-hour consultation we go through your release, your numbers and your audience, and build the push that fits your budget."},
+    {min:85, main:"consult", why:"You're ready. Don't waste a strong release on a weak push. Book a 1-hour consultation and we'll plan how to make this drop as loud as it can be."}
+  ];
+  const LEVELS = [
+    {min:0,  t:"NOT READY YET",      c:"var(--red)",   m:"Hold the release. Right now you'd be spending money to promote something that isn't set up to catch the attention. Fix the gaps below first — most of them are free."},
+    {min:40, t:"ALMOST THERE",       c:"var(--amber)", m:"You've done real work, but a few gaps could cost you streams, money or press. Close them before release day and this drop lands harder."},
+    {min:65, t:"READY TO PUSH",      c:"var(--gold)",  m:"Your foundation is solid. A couple of fixes and this release is ready for a real push."},
+    {min:85, t:"READY FOR THE BIG ONE", c:"var(--green)", m:"You're set up properly. Now the only question is how loud you want this release to be."}
+  ];
+
+  const $ = id => document.getElementById(id);
+  let i = 0, answers = new Array(Q.length).fill(null);
+  function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.remove("on")); $(id).classList.add("on"); window.scrollTo(0,0); }
+
+  function render(){
+    const q = Q[i];
+    $("qnum").textContent = `${i+1} / ${Q.length}`;
+    $("qcat").textContent = CATS[q[0]].toUpperCase();
+    $("bar").style.width = (i / Q.length * 100) + "%";
+    $("cat").textContent = CATS[q[0]];
+    $("qtext").textContent = q[1];
+    $("qwhy").textContent = q[2];
+    $("back").disabled = i === 0;
+    const box = $("opts"); box.innerHTML = "";
+    ANS.forEach((a, k) => {
+      const b = document.createElement("button");
+      b.className = "opt" + (answers[i] === k ? " sel" : "");
+      b.innerHTML = `<span class="k">${"ABC"[k]}</span><span>${a[1]}</span>`;
+      b.onclick = () => { answers[i] = k; b.classList.add("sel"); setTimeout(next, 180); };
+      box.appendChild(b);
+    });
+  }
+  function next(){ if(i < Q.length - 1){ i++; render(); } else results(); }
+  $("back").onclick = () => { if(i > 0){ i--; render(); } };
+  $("start").onclick = () => { i = 0; show("quiz"); render(); };
+  $("retake").onclick = () => { answers.fill(null); i = 0; show("quiz"); render(); };
+  document.addEventListener("keydown", e => {
+    if(!$("quiz").classList.contains("on")) return;
+    const k = {a:0,b:1,c:2,"1":0,"2":1,"3":2}[e.key.toLowerCase()];
+    if(k !== undefined){ answers[i] = k; render(); setTimeout(next, 180); }
+  });
+
+  function results(){
+    let got = 0, max = 0; const per = {};
+    Q.forEach((q, k) => {
+      const pts = ANS[answers[k]][2] * q[4], top = 2 * q[4];
+      got += pts; max += top;
+      per[q[0]] = per[q[0]] || [0,0]; per[q[0]][0] += pts; per[q[0]][1] += top;
+    });
+    const score = Math.round(got / max * 100);
+    const lvl = [...LEVELS].reverse().find(l => score >= l.min);
+    const rec = [...RECS].reverse().find(b => score >= b.min);
+
+    show("results");
+    let n = 0; const t = setInterval(() => { n = Math.min(score, n + 2); $("score").textContent = n; if(n >= score) clearInterval(t); }, 18);
+    const arc = $("arc"); arc.style.stroke = lvl.c.startsWith("var") ? getComputedStyle(document.documentElement).getPropertyValue(lvl.c.slice(4,-1)) : lvl.c;
+    requestAnimationFrame(() => arc.style.strokeDashoffset = 402 - 402 * score / 100);
+    $("score").style.color = lvl.c;
+    $("level").textContent = lvl.t; $("level").style.color = lvl.c;
+    $("lmsg").textContent = lvl.m;
+
+    $("cats").innerHTML = Object.keys(CATS).map(c => {
+      const p = Math.round(per[c][0] / per[c][1] * 100);
+      const col = p >= 75 ? "var(--green)" : p >= 45 ? "var(--gold)" : "var(--red)";
+      return `<div class="catrow"><span>${CATS[c]}</span><div class="track"><div class="fill" style="width:0;background:${col}" data-w="${p}"></div></div><b>${p}%</b></div>`;
+    }).join("");
+    setTimeout(() => document.querySelectorAll("#cats .fill").forEach(f => f.style.width = f.dataset.w + "%"), 60);
+
+    const gaps = Q.map((q, k) => ({q, k, lost: (2 - ANS[answers[k]][2]) * q[4]}))
+      .filter(g => g.lost > 0).sort((a,b) => b.lost - a.lost).slice(0, 3);
+    $("gaps").innerHTML = gaps.length ? gaps.map(g =>
+      `<div class="gap"><span class="tag">${CATS[g.q[0]].toUpperCase()} · ${answers[g.k] === 2 ? "NOT DONE" : "IN PROGRESS"}</span><b>${g.q[1]}</b><p>${g.q[3]}</p></div>`).join("")
+      : `<div class="gap"><b>No gaps. You're fully set up.</b><p>Your foundation is complete. Time to put real weight behind the release.</p></div>`;
+
+    const m = OFFERS[rec.main], o = rec.alt ? OFFERS[rec.alt] : null;
+    $("recName").textContent = m.name; $("recPrice").textContent = m.price;
+    $("recWhy").textContent = rec.why; $("recAlt").textContent = o ? (rec.altTxt || "") : "";
+    $("cta1").textContent = m.btn; $("cta1").href = m.url;
+    $("cta2").style.display = o ? "" : "none";
+    if (o) { $("cta2").textContent = o.btn + (o.price ? " · " + o.price : ""); $("cta2").href = o.url; }
+  }
+})();
+</script>
+
+<div class="print-head" id="printHead"></div>
+<style>
+  .print-head{display:none}
+  html.in-hub footer{display:none}
+  @media print{
+    .print-head{display:block;border-bottom:2px solid #d4a73a;padding:0 0 10px;margin:0 0 18px;font-family:Inter,Arial,sans-serif;color:#000}
+    .print-head b{font-size:18px;letter-spacing:2px}
+    .print-head span{display:block;font-size:11px;color:#555;margin-top:4px}
+  }
+</style>
+<script>
+(function(){
+  var inHub = window.parent !== window;
+  if(inHub) document.documentElement.classList.add('in-hub');
+  window.dr6RequestPdf = function(){
+    if(inHub) parent.postMessage({dr6:'pdf'}, '*'); else window.print();
+  };
+  window.addEventListener('message', function(e){
+    if(!e.data || e.data.dr6 !== 'print') return;
+    var d = new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+    var who = (e.data.name || '').replace(/[<>&"]/g,'');
+    document.getElementById('printHead').innerHTML =
+      '<b>THEDRIPROOM6IX · FULL BREAKDOWN</b><span>' + (who ? 'Prepared for ' + who + ' · ' : '') + d + ' · thedriproom6ix.com</span>';
+    setTimeout(function(){ window.print(); }, 60);
+  });
+})();
+</script>
+</body>
+</html>

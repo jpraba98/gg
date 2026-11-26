@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { SupabaseNotConfigured } from "@/components/sections/auth/supabase-not-configured";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/components/sections/auth/signup-form";
 import { loginSchema, type LoginFormValues } from "@/lib/schemas";
 
 export function LoginForm({ redirectTo = "/dashboard" }: { redirectTo?: string }) {
@@ -39,7 +40,8 @@ export function LoginForm({ redirectTo = "/dashboard" }: { redirectTo?: string }
       setServerError(error.message);
       return;
     }
-    router.push(searchParams.get("next") ?? redirectTo);
+    // Same-site paths only, e.g. back to /tools#check after logging in for a PDF.
+    router.push(safeNext(searchParams.get("next")) ?? redirectTo);
     router.refresh();
   }
 
@@ -117,7 +119,10 @@ export function LoginForm({ redirectTo = "/dashboard" }: { redirectTo?: string }
 
       <p className="mt-6 text-center text-sm text-text-secondary">
         Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-semibold text-drip-500 hover:underline">
+        <Link
+          href={searchParams.get("next") ? `/signup?next=${encodeURIComponent(searchParams.get("next")!)}` : "/signup"}
+          className="font-semibold text-drip-500 hover:underline"
+        >
           Create one free
         </Link>
       </p>

@@ -24,6 +24,7 @@ export const siteConfig = {
     { label: "Blog", href: "/blog" },
     { label: "Members", href: "/members" },
     { label: "About", href: "/about" },
+    { label: "Tools", href: "/tools" },
   ],
   stats: {
     events: "14+",

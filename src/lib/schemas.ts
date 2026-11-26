@@ -42,6 +42,9 @@ export const signUpSchema = z
     email: z.string().email("Enter a valid email"),
     password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string(),
+    // Optional: who they are + permission to email them (CASL needs explicit opt-in).
+    role: z.string().optional(),
+    marketingOptIn: z.boolean().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match",

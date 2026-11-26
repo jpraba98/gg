@@ -16,7 +16,8 @@ import { siteConfig } from "@/lib/site-config";
 
 export function Navbar() {
   const pathname = usePathname();
-  const isEvents = pathname?.startsWith("/events");
+  // Events and Tools use the gold theme.
+  const isEvents = pathname?.startsWith("/events") || pathname?.startsWith("/tools");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 

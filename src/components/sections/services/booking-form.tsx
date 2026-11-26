@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
@@ -18,6 +18,7 @@ import { allServiceNames, budgetRanges } from "@/data/services";
 export function BookingForm() {
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [presetService, setPresetService] = useState("");
 
   const {
     register,
@@ -27,10 +28,21 @@ export function BookingForm() {
     formState: { errors, isSubmitting },
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
-    defaultValues: { type: "booking" },
+    defaultValues: { type: "booking", serviceInterest: "" },
   });
 
-  const serviceInterest = watch("serviceInterest");
+  // Links like /services?service=Consultation#book (from the Tools page)
+  // arrive with that service already picked.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("service");
+    const match = wanted && allServiceNames.find((n) => n.toLowerCase() === wanted.toLowerCase());
+    if (match) {
+      setPresetService(match);
+      setValue("serviceInterest", match, { shouldDirty: true });
+    }
+  }, [setValue]);
+
+  const serviceInterest = watch("serviceInterest") || presetService;
   const budgetRange = watch("budgetRange");
 
   async function onSubmit(values: BookingFormValues) {
@@ -98,7 +110,16 @@ export function BookingForm() {
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Service Interested In</Label>
-              <Select value={serviceInterest} onValueChange={(v) => setValue("serviceInterest", v, { shouldValidate: true })}>
+              <Select
+                value={serviceInterest ?? ""}
+                onValueChange={(v) => {
+                  // Radix's hidden native <select> can report "" right after a
+                  // programmatic preset (before its options exist); ignore that.
+                  if (!v) return;
+                  setPresetService(v);
+                  setValue("serviceInterest", v, { shouldValidate: true });
+                }}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Select a service" />
                 </SelectTrigger>
@@ -117,7 +138,10 @@ export function BookingForm() {
 
             <div className="space-y-1.5">
               <Label>Budget Range</Label>
-              <Select value={budgetRange} onValueChange={(v) => setValue("budgetRange", v, { shouldValidate: true })}>
+              <Select
+                value={budgetRange ?? ""}
+                onValueChange={(v) => v && setValue("budgetRange", v, { shouldValidate: true })}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Select a range" />
                 </SelectTrigger>

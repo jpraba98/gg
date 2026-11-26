@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CalendarDays, Sparkles } from "lucide-react";
 
 import { siteConfig } from "@/lib/site-config";
@@ -22,11 +23,15 @@ const socialLinks = [
 ];
 
 export function MobileFab() {
+  const pathname = usePathname();
   // Point at real tickets when an event is on sale; otherwise at the teaser CTA.
   const nextEvent = getUpcomingEvents()[0];
   const right = nextEvent
     ? { href: nextEvent.ticketUrl, label: "Get Tickets" }
     : { href: homeFeature.ctaHref, label: homeFeature.ctaLabel };
+
+  // The tools have their own sticky results bar on phones; don't stack two bars.
+  if (pathname?.startsWith("/tools")) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 lg:hidden">
