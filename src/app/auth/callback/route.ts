@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
+import { sendWelcomeOnce } from "@/lib/welcome";
 
 // Handles the redirect back from Google OAuth (and email confirmation
 // links), exchanging the auth code for a session cookie.
@@ -19,6 +20,13 @@ export async function GET(request: NextRequest) {
         console.error("Auth callback code exchange failed:", error.message);
         const target = next === "/reset-password" ? "/reset-password?expired=1" : "/login?error=link";
         return NextResponse.redirect(`${origin}${target}`);
+      }
+      // First confirmed sign-in → welcome email (skipped on password resets).
+      if (next !== "/reset-password") {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) await sendWelcomeOnce(user).catch((e) => console.error("Welcome email failed:", e));
       }
     }
   }

@@ -10,6 +10,7 @@ import { getMemberActivity } from "@/lib/supabase/dashboard-data";
 import { AccountSettings } from "@/components/sections/dashboard/account-settings";
 import { UpgradeCta } from "@/components/sections/dashboard/upgrade-cta";
 import { SignOutButton } from "@/components/sections/dashboard/sign-out-button";
+import { MemberExtras } from "@/components/sections/dashboard/member-extras";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -33,7 +34,7 @@ const statusColor: Record<string, string> = {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams?: { checkout?: string };
+  searchParams?: { checkout?: string; purchase?: string };
 }) {
   const profile = await requireMember();
   const cancelsAt =
@@ -95,6 +96,13 @@ export default async function DashboardPage({
           </p>
         )}
 
+        {searchParams?.purchase === "success" && (
+          <p className="mt-6 rounded-lg border border-gold-500/40 bg-gold-500/10 px-4 py-3 text-sm text-gold-400">
+            Payment received, thank you. Your receipt is on its way by email, and your order shows under
+            My Purchases below (refresh if it isn&apos;t there yet).
+          </p>
+        )}
+
         <div className="mt-6">
           <UpgradeCta
             tier={profile.membershipTier}
@@ -102,6 +110,8 @@ export default async function DashboardPage({
             cancelsAt={cancelsAt}
           />
         </div>
+
+        <MemberExtras userId={profile.id} />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           <div>

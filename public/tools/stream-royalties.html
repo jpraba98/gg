@@ -177,7 +177,7 @@
 
         <div class="cta">
           <p id="ctaMsg">Streams alone take a long time to pay. Shows, brand deals and a real rollout get you there faster. Book a consultation and we'll map yours out.</p>
-          <a class="btn" href="/services?service=Consultation#book" target="_top">REQUEST A CONSULTATION · $50/HR</a>
+          <a class="btn" href="/services#consultation" target="_top">BOOK A CONSULTATION · $50/HR</a>
         </div>
 
         <div class="actions">
@@ -328,6 +328,11 @@
     $("ctaMsg").textContent = mixNeed
       ? `To make ${money(goal)} from streams alone you need about ${int(mixNeed)} plays. Shows, brand deals and a real rollout get you there faster. Book a consultation and we'll map yours out.`
       : "Streams alone take a long time to pay. Shows, brand deals and a real rollout get you there faster. Book a consultation and we'll map yours out.";
+
+    if (window.dr6Report) window.dr6Report("streams", {
+      takeHome: Math.round(net * 100) / 100, streams: streams, gross: Math.round(gross * 100) / 100,
+      per1k: Math.round(per1k * 100) / 100, releaseCost: cost, paidOff: cost ? net >= cost : null, goal: goal, streamsForGoal: mixNeed
+    });
   }
 
   renderPlats(); renderCosts(); calc();
@@ -348,6 +353,10 @@
 (function(){
   var inHub = window.parent !== window;
   if(inHub) document.documentElement.classList.add('in-hub');
+  // Report results to the Tools page so signed-in members' latest results are saved.
+  window.dr6Report = function(tool, data){
+    if(inHub) parent.postMessage({dr6:'result', tool: tool, data: data}, location.origin);
+  };
   window.dr6RequestPdf = function(){
     if(inHub) parent.postMessage({dr6:'pdf'}, '*'); else window.print();
   };

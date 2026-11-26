@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ServicesHero } from "@/components/sections/services/services-hero";
 import { Bundles } from "@/components/sections/services/bundles";
 import { HypePacks } from "@/components/sections/services/hype-packs";
+import { ConsultationBooking } from "@/components/sections/services/consultation-booking";
 import { ProofOfWork } from "@/components/sections/services/proof-of-work";
 import { CatalogGrid } from "@/components/sections/services/catalog-grid";
 import { BookingForm } from "@/components/sections/services/booking-form";
@@ -24,6 +25,7 @@ export default function ServicesPage() {
       <HypePacks />
       <Bundles />
       <ProofOfWork />
+      <ConsultationBooking />
       <section id="book" className="scroll-mt-24 border-t border-border py-24">
         <Container>
           <BookingForm />

@@ -220,7 +220,7 @@
 
         <div class="cta" id="cta">
           <p id="ctaMsg"></p>
-          <a class="btn" href="/services?service=Consultation#book" target="_top">REQUEST A CONSULTATION · $50/HR</a>
+          <a class="btn" href="/services#consultation" target="_top">BOOK A CONSULTATION · $50/HR</a>
         </div>
 
         <div class="actions">
@@ -393,6 +393,11 @@
       cta.classList.add("show");
       $("ctaMsg").textContent = `You need ${m.be.toLocaleString()} people through the door. Book a 1-hour consultation and we'll go through your numbers, your venue deal and how to fill the room.`;
     } else cta.classList.remove("show");
+
+    if (window.dr6Report) window.dr6Report("event", {
+      profit: Math.round(m.profit), verdict: v.textContent, breakEven: isFinite(m.be) ? m.be : null,
+      sold: m.sold, capacity: num(S.cap), revenue: Math.round(m.rev), costs: Math.round(m.cost)
+    });
   }
 
   renderAll();
@@ -413,6 +418,10 @@
 (function(){
   var inHub = window.parent !== window;
   if(inHub) document.documentElement.classList.add('in-hub');
+  // Report results to the Tools page so signed-in members' latest results are saved.
+  window.dr6Report = function(tool, data){
+    if(inHub) parent.postMessage({dr6:'result', tool: tool, data: data}, location.origin);
+  };
   window.dr6RequestPdf = function(){
     if(inHub) parent.postMessage({dr6:'pdf'}, '*'); else window.print();
   };

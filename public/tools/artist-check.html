@@ -125,13 +125,17 @@
       <div><span class="name" id="recName"></span><span class="price" id="recPrice"></span></div>
       <p id="recWhy"></p>
       <div class="ctas">
-        <a class="btn" id="cta1" href="/services?service=Consultation#book" target="_top">REQUEST A CONSULTATION</a>
+        <a class="btn" id="cta1" href="/services#consultation" target="_top">BOOK A CONSULTATION</a>
         <a class="btn ghost" id="cta2" href="/services" target="_top" style="display:none"></a>
       </div>
       <div class="alt" id="recAlt"></div>
     </div>
 
-    <div style="text-align:center;margin-top:24px"><button class="btn" onclick="dr6RequestPdf()">FULL BREAKDOWN (PDF)</button></div>
+    <div style="text-align:center;margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="shareBtn" type="button">SHARE MY SCORE</button>
+      <button class="btn ghost" onclick="dr6RequestPdf()">FULL BREAKDOWN (PDF)</button>
+    </div>
+    <p class="share" id="shareMsg" style="margin-top:10px"></p>
     <div class="share">Not happy with your score? Fix the gaps and <button id="retake">take it again</button>.</div>
   </section>
 
@@ -165,7 +169,7 @@
   // Toolkit goes on sale, add it back here (name, price, url, btn) and set
   // alt: "toolkit" on the RECS rows that should mention it.
   const OFFERS = {
-    consult: { name:"1-HOUR CONSULTATION", price:"$50/HR", url:"/services?service=Consultation#book", btn:"REQUEST A CONSULTATION" }
+    consult: { name:"1-HOUR CONSULTATION", price:"$50/HR", url:"/services#consultation", btn:"BOOK A CONSULTATION" }
   };
   // =======================================
   const RECS = [
@@ -222,6 +226,8 @@
     });
     const score = Math.round(got / max * 100);
     const lvl = [...LEVELS].reverse().find(l => score >= l.min);
+    window.dr6LastCheck = { score, level: lvl.t, color: lvl.c, cats: Object.keys(CATS).map(c => [CATS[c], Math.round(per[c][0] / per[c][1] * 100)]) };
+    if (window.dr6Report) window.dr6Report("check", { score, level: lvl.t, cats: window.dr6LastCheck.cats });
     const rec = [...RECS].reverse().find(b => score >= b.min);
 
     show("results");
@@ -269,6 +275,10 @@
 (function(){
   var inHub = window.parent !== window;
   if(inHub) document.documentElement.classList.add('in-hub');
+  // Report results to the Tools page so signed-in members' latest results are saved.
+  window.dr6Report = function(tool, data){
+    if(inHub) parent.postMessage({dr6:'result', tool: tool, data: data}, location.origin);
+  };
   window.dr6RequestPdf = function(){
     if(inHub) parent.postMessage({dr6:'pdf'}, '*'); else window.print();
   };
@@ -279,6 +289,75 @@
     document.getElementById('printHead').innerHTML =
       '<b>THEDRIPROOM6IX · FULL BREAKDOWN</b><span>' + (who ? 'Prepared for ' + who + ' · ' : '') + d + ' · thedriproom6ix.com</span>';
     setTimeout(function(){ window.print(); }, 60);
+  });
+})();
+</script>
+
+<script>
+(function(){
+  // ---- Share card: 1080x1920 IG-story image of the score ----
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function colorOf(c){ return c && c.startsWith("var(") ? css(c.slice(4,-1)) : c; }
+  function loadImg(src){ return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+
+  async function drawCard(){
+    const R = window.dr6LastCheck; if(!R) return null;
+    try { await document.fonts.ready; await document.fonts.load("120px Anton"); } catch(e){}
+    const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const gold = "#d4a73a", text = "#ece7db", dim = "#8a8170", col = colorOf(R.color) || gold;
+    g.fillStyle = "#0a0a0a"; g.fillRect(0,0,W,H);
+    const rg = g.createRadialGradient(W/2, 760, 40, W/2, 760, 760);
+    rg.addColorStop(0, "rgba(212,167,58,0.22)"); rg.addColorStop(1, "rgba(212,167,58,0)");
+    g.fillStyle = rg; g.fillRect(0,0,W,H);
+    g.strokeStyle = gold; g.lineWidth = 6; g.strokeRect(40,40,W-80,H-80);
+
+    const logo = await loadImg("/images/logo-gold-compact.png");
+    if (logo) { const h = 150, w = logo.width * h / logo.height; g.drawImage(logo, (W-w)/2, 120, w, h); }
+
+    g.textAlign = "center";
+    g.fillStyle = gold; g.font = "700 34px Inter, Arial, sans-serif";
+    g.fillText("A R T I S T   R E A D I N E S S   C H E C K", W/2, 350);
+
+    // ring
+    const cx = W/2, cy = 720, r = 250;
+    g.lineWidth = 44; g.strokeStyle = "#2e2718"; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2); g.stroke();
+    g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + Math.PI*2*R.score/100); g.stroke();
+    g.fillStyle = col; g.font = "400 230px Anton, Impact, sans-serif"; g.fillText(String(R.score), cx, cy + 80);
+    g.fillStyle = dim; g.font = "700 30px Inter, Arial, sans-serif"; g.fillText("OUT OF 100", cx, cy + 140);
+
+    g.fillStyle = col; g.font = "400 96px Anton, Impact, sans-serif"; g.fillText(R.level, W/2, 1130);
+
+    // category bars
+    let y = 1230;
+    g.textAlign = "left";
+    R.cats.forEach(([name, p]) => {
+      g.fillStyle = text; g.font = "600 34px Inter, Arial, sans-serif"; g.fillText(name, 140, y);
+      g.textAlign = "right"; g.fillStyle = gold; g.fillText(p + "%", W-140, y); g.textAlign = "left";
+      g.fillStyle = "#1b1812"; g.fillRect(140, y + 18, W-280, 18);
+      g.fillStyle = p >= 75 ? css("--green") : p >= 45 ? gold : css("--red"); g.fillRect(140, y + 18, (W-280)*p/100, 18);
+      y += 92;
+    });
+
+    g.textAlign = "center";
+    g.fillStyle = text; g.font = "400 64px Anton, Impact, sans-serif"; g.fillText("ARE YOU READY TO DROP?", W/2, 1735);
+    g.fillStyle = gold; g.font = "700 40px Inter, Arial, sans-serif"; g.fillText("thedriproom6ix.com/tools", W/2, 1800);
+    return new Promise(res => cv.toBlob(res, "image/png"));
+  }
+
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    const msg = document.getElementById("shareMsg");
+    const blob = await drawCard(); if(!blob) return;
+    const file = new File([blob], "my-artist-check-score.png", { type: "image/png" });
+    const R = window.dr6LastCheck;
+    const caption = `I scored ${R.score}/100 on the @thedriproom6ix Artist Check (${R.level}). Are you ready to drop? thedriproom6ix.com/tools`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: caption }); msg.textContent = ""; return; }
+      catch(e){ if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    msg.textContent = "Saved. Post it to your story and tag @thedriproom6ix.";
   });
 })();
 </script>

@@ -39,6 +39,8 @@ export function ToolsHub() {
   const [gateFor, setGateFor] = useState<ToolKey | null>(null);
   const member = useRef<{ name: string } | null | undefined>(undefined);
   const frames = useRef<Partial<Record<ToolKey, HTMLIFrameElement | null>>>({});
+  const saveTimers = useRef<Partial<Record<ToolKey, ReturnType<typeof setTimeout>>>>({});
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
 
   const open = useCallback((key: ToolKey, updateHash = true) => {
     setActive(key);
@@ -85,12 +87,29 @@ export function ToolsHub() {
     })();
   }, []);
 
-  // PDF requests from the tools
+  // Messages from the tools: PDF requests, and results to save for members
   useEffect(() => {
     function onMessage(e: MessageEvent) {
-      if (e.origin !== window.location.origin || e.data?.dr6 !== "pdf") return;
+      if (e.origin !== window.location.origin) return;
       const key = TOOLS.find((t) => frames.current[t.key]?.contentWindow === e.source)?.key;
       if (!key) return;
+
+      if (e.data?.dr6 === "result") {
+        // Members only; wait until they stop typing/dragging, then save the latest.
+        if (!member.current || e.data.tool !== key || typeof e.data.data !== "object") return;
+        clearTimeout(saveTimers.current[key]);
+        saveTimers.current[key] = setTimeout(async () => {
+          const res = await fetch("/api/tool-results", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tool: key, data: e.data.data }),
+          }).catch(() => null);
+          if (res?.ok) setSavedAt(new Date());
+        }, 2500);
+        return;
+      }
+
+      if (e.data?.dr6 !== "pdf") return;
       if (member.current) {
         frames.current[key]?.contentWindow?.postMessage(
           { dr6: "print", name: member.current.name },
@@ -112,7 +131,18 @@ export function ToolsHub() {
         <div className="container-drip flex items-end gap-4 pt-3">
           <div className="hidden shrink-0 pb-3 md:block">
             <p className="section-label-gold">Free Tools</p>
-            <p className="mt-0.5 text-xs text-text-secondary">Free to use. No login needed.</p>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              {savedAt ? (
+                <>
+                  Results saved to your{" "}
+                  <Link href="/dashboard#tools" className="text-gold-500 hover:underline">
+                    dashboard
+                  </Link>
+                </>
+              ) : (
+                "Free to use. No login needed."
+              )}
+            </p>
           </div>
           <div role="tablist" aria-label="Tools" className="flex flex-1 gap-1.5 md:justify-end">
             {TOOLS.map((t) => (
