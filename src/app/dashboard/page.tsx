@@ -14,6 +14,7 @@ import { MemberExtras } from "@/components/sections/dashboard/member-extras";
 
 export const metadata: Metadata = {
   title: "Dashboard",
+  robots: { index: false, follow: false },
 };
 
 const tierLabel: Record<string, string> = {

@@ -5,6 +5,7 @@ import { ResetPasswordForm } from "@/components/sections/auth/reset-password-for
 
 export const metadata: Metadata = {
   title: "Reset Password",
+  robots: { index: false, follow: false },
 };
 
 export default function ResetPasswordPage() {

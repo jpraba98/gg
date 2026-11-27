@@ -17,7 +17,12 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const event = upcomingEvents.find((e) => e.slug === params.slug);
   if (!event) return {};
-  return { title: event.name, description: event.description };
+  return {
+    title: event.name,
+    description: event.description,
+    openGraph: { title: event.name, description: event.description, url: `/events/${event.slug}`, images: [event.image ?? "/opengraph-image.png"] },
+    twitter: { card: "summary_large_image", title: event.name, description: event.description, images: [event.image ?? "/twitter-image.png"] },
+  };
 }
 
 export default async function EventDetailPage({ params }: { params: { slug: string } }) {

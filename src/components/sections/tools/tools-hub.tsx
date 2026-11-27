@@ -127,6 +127,7 @@ export function ToolsHub() {
 
   return (
     <div className="flex h-[calc(100dvh-5rem)] flex-col">
+      <h1 className="sr-only">Free Tools: Event Profit Calculator, Stream Royalties Calculator and Artist Readiness Check</h1>
       <div className="border-b border-border bg-obsidian">
         <div className="container-drip flex items-end gap-4 pt-3">
           <div className="hidden shrink-0 pb-3 md:block">

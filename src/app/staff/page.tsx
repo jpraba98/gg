@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/sections/dashboard/sign-out-button";
 
 export const metadata: Metadata = {
   title: "Staff Dashboard",
+  robots: { index: false, follow: false },
 };
 
 export default async function StaffPage() {
