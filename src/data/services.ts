@@ -111,7 +111,7 @@ export const eventServices: PriceItem[] = [
 
 export const digitalProducts: PriceItem[] = [
   { name: "The 6ix Blueprint", price: "$25 / $40" },
-  { name: "Artist Launch Toolkit", price: "$15" },
+  { name: "Artist Launch Toolkit", price: "$37" },
 ];
 
 export const allServiceNames = [

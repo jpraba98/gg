@@ -12,7 +12,7 @@ type Purchase = {
   quantity: number;
   amount_cents: number;
   status: string;
-  details: { topic?: string; times?: string } | null;
+  details: { topic?: string; times?: string; scheduled_for?: string; meet_via?: string } | null;
   created_at: string;
 };
 type ToolResult = { tool: "event" | "streams" | "check"; data: Record<string, unknown>; updated_at: string };
@@ -70,7 +70,11 @@ export async function MemberExtras({ userId }: { userId: string }) {
                       {p.kind === "consultation" && p.details?.topic ? ` · ${p.details.topic}` : ""}
                     </p>
                     {p.kind === "consultation" && (
-                      <p className="mt-1 text-xs text-gold-400">{statusLabel[p.status] ?? p.status}</p>
+                      <p className="mt-1 text-xs text-gold-400">
+                        {p.status === "scheduled" && p.details?.scheduled_for
+                          ? `Scheduled · ${new Date(p.details.scheduled_for).toLocaleString("en-CA", { timeZone: "America/Toronto", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}${p.details.meet_via ? ` · ${p.details.meet_via}` : ""}`
+                          : statusLabel[p.status] ?? p.status}
+                      </p>
                     )}
                   </div>
                   {p.kind === "product" && p.status !== "refunded" && (

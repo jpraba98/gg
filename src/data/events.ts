@@ -39,9 +39,9 @@ export const homeFeature: HomeFeature = {
   name: "Love in the 6ix",
   season: "Season 3",
   status: "Coming Soon",
-  blurb: "The series is back. Date, venue and tickets dropping soon — follow @thedriproom6ix so you don't miss it.",
+  blurb: "The series is back. Date, venue and tickets dropping soon. Join the list and you'll hear first, before we post it anywhere.",
   ctaLabel: "Get Notified",
-  ctaHref: "https://instagram.com/thedriproom6ix",
+  ctaHref: "/#waitlist",
 };
 
 export const upcomingEvents: DripEvent[] = [

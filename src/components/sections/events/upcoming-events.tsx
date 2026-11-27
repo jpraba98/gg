@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUpcomingEvents, homeFeature } from "@/data/events";
+import { WaitlistForm } from "@/components/shared/waitlist-form";
 import { cn } from "@/lib/utils";
 
 const filters = ["All", "Showcases", "Networking", "Members Only"] as const;
@@ -57,11 +58,7 @@ export function UpcomingEvents() {
               {homeFeature.status}
             </p>
             <p className="mt-4 text-sm text-text-secondary">{homeFeature.blurb}</p>
-            <Button asChild variant="gold" className="mt-6">
-              <a href={homeFeature.ctaHref} target="_blank" rel="noopener noreferrer">
-                {homeFeature.ctaLabel}
-              </a>
-            </Button>
+            <WaitlistForm source="events" className="mt-6" />
           </Card>
         )}
 

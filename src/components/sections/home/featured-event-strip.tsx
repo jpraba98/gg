@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 
 import { Container } from "@/components/shared/container";
-import { Button } from "@/components/ui/button";
+import { WaitlistForm } from "@/components/shared/waitlist-form";
 import { homeFeature } from "@/data/events";
 import { Glow } from "@/components/shared/glow";
 
@@ -12,10 +12,8 @@ export function FeaturedEventStrip() {
   const feature = homeFeature;
   if (!feature) return null;
 
-  const isExternal = feature.ctaHref.startsWith("http");
-
   return (
-    <section className="relative overflow-hidden border-y border-border bg-surface py-16">
+    <section id="waitlist" className="relative scroll-mt-24 overflow-hidden border-y border-border bg-surface py-16">
       <Glow color="gold" opacity={0.2} size={528} className="-left-[216px] top-1/2 -translate-y-1/2" />
       <Glow color="gold" opacity={0.1} size={528} className="-right-[216px] top-1/2 -translate-y-1/2" />
 
@@ -40,15 +38,7 @@ export function FeaturedEventStrip() {
             <p className="mt-4 max-w-xl text-sm text-text-secondary">{feature.blurb}</p>
           </div>
 
-          <Button asChild variant="gold" size="lg" className="shrink-0">
-            {isExternal ? (
-              <a href={feature.ctaHref} target="_blank" rel="noopener noreferrer">
-                {feature.ctaLabel}
-              </a>
-            ) : (
-              <a href={feature.ctaHref}>{feature.ctaLabel}</a>
-            )}
-          </Button>
+          <WaitlistForm source="home" className="lg:max-w-md" />
         </motion.div>
       </Container>
     </section>

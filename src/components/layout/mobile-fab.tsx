@@ -60,8 +60,7 @@ export function MobileFab() {
         </Link>
         <a
           href={right.href}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...(right.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           className="flex flex-1 items-center justify-center gap-2 py-4 text-xs font-semibold uppercase tracking-wide text-gold-500"
         >
           <CalendarDays className="h-4 w-4" aria-hidden="true" />

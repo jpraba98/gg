@@ -6,6 +6,8 @@ import { CommentModerator } from "@/components/sections/staff/comment-moderator"
 import { MediaManager } from "@/components/sections/staff/media-manager";
 import { ApplicationViewer } from "@/components/sections/staff/application-viewer";
 import { UserManager } from "@/components/sections/staff/user-manager";
+import { OrdersManager } from "@/components/sections/staff/orders-manager";
+import { WaitlistViewer } from "@/components/sections/staff/waitlist-viewer";
 
 export function StaffDashboardTabs({
   userId,
@@ -21,6 +23,8 @@ export function StaffDashboardTabs({
         <TabsTrigger value="comments">Comments</TabsTrigger>
         <TabsTrigger value="media">Media</TabsTrigger>
         <TabsTrigger value="applications">Applications</TabsTrigger>
+        <TabsTrigger value="orders">Orders</TabsTrigger>
+        <TabsTrigger value="waitlist">Waitlist</TabsTrigger>
         {isAdmin && <TabsTrigger value="users">Users</TabsTrigger>}
       </TabsList>
 
@@ -35,6 +39,12 @@ export function StaffDashboardTabs({
       </TabsContent>
       <TabsContent value="applications">
         <ApplicationViewer />
+      </TabsContent>
+      <TabsContent value="orders">
+        <OrdersManager />
+      </TabsContent>
+      <TabsContent value="waitlist">
+        <WaitlistViewer />
       </TabsContent>
       {isAdmin && (
         <TabsContent value="users">
