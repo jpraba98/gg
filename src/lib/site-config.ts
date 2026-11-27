@@ -31,7 +31,6 @@ export const siteConfig = {
     followers: "8,000+",
     clients: "1,000+",
     years: "5+",
-    revenue: "$20,000+",
   },
 };
 
