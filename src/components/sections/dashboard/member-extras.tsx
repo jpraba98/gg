@@ -99,11 +99,11 @@ export async function MemberExtras({ userId }: { userId: string }) {
         </div>
         <div className="mt-4 space-y-3">
           <ToolRow
-            icon={<BarChart3 className="h-4 w-4" />}
-            title="Event Profit"
-            href="/tools#event"
-            result={byTool.event}
-            summary={(d) => `${money(d.profit)} projected profit · ${d.verdict ?? ""}${d.breakEven ? ` · break even at ${d.breakEven} tickets` : ""}`}
+            icon={<Sparkles className="h-4 w-4" />}
+            title="Artist Check"
+            href="/tools#check"
+            result={byTool.check}
+            summary={(d) => `${d.score}/100 · ${d.level ?? ""}`}
           />
           <ToolRow
             icon={<Music2 className="h-4 w-4" />}
@@ -113,11 +113,11 @@ export async function MemberExtras({ userId }: { userId: string }) {
             summary={(d) => `${money(d.takeHome)} take-home from ${Number(d.streams ?? 0).toLocaleString("en-CA")} streams${d.paidOff === true ? " · release paid off" : ""}`}
           />
           <ToolRow
-            icon={<Sparkles className="h-4 w-4" />}
-            title="Artist Check"
-            href="/tools#check"
-            result={byTool.check}
-            summary={(d) => `${d.score}/100 · ${d.level ?? ""}`}
+            icon={<BarChart3 className="h-4 w-4" />}
+            title="Event Profit"
+            href="/tools#event"
+            result={byTool.event}
+            summary={(d) => `${money(d.profit)} projected profit · ${d.verdict ?? ""}${d.breakEven ? ` · break even at ${d.breakEven} tickets` : ""}`}
           />
         </div>
       </Card>

@@ -23,16 +23,16 @@ import { cn } from "@/lib/utils";
  * else is asked to sign up free or log in with the site's real accounts.
  */
 const TOOLS = [
-  { key: "event", label: "Event Profit", hint: "Will your event make money?", src: "/tools/event-profit.html" },
-  { key: "streams", label: "Stream Royalties", hint: "What do your streams pay?", src: "/tools/stream-royalties.html" },
   { key: "check", label: "Artist Check", hint: "Are you ready to drop?", src: "/tools/artist-check.html" },
+  { key: "streams", label: "Stream Royalties", hint: "What do your streams pay?", src: "/tools/stream-royalties.html" },
+  { key: "event", label: "Event Profit", hint: "Will your event make money?", src: "/tools/event-profit.html" },
 ] as const;
 type ToolKey = (typeof TOOLS)[number]["key"];
 
 const isToolKey = (k: string): k is ToolKey => TOOLS.some((t) => t.key === k);
 
 export function ToolsHub() {
-  const [active, setActive] = useState<ToolKey>("event");
+  const [active, setActive] = useState<ToolKey>("check");
   // Frames load the first time their tab is opened, then stay mounted so
   // switching tabs keeps each tool's numbers.
   const [loaded, setLoaded] = useState<Set<ToolKey>>(new Set());
@@ -54,7 +54,7 @@ export function ToolsHub() {
   useEffect(() => {
     const fromHash = () => {
       const h = window.location.hash.slice(1);
-      open(isToolKey(h) ? h : "event", false);
+      open(isToolKey(h) ? h : "check", false);
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -127,7 +127,7 @@ export function ToolsHub() {
 
   return (
     <div className="flex h-[calc(100dvh-5rem)] flex-col">
-      <h1 className="sr-only">Free Tools: Event Profit Calculator, Stream Royalties Calculator and Artist Readiness Check</h1>
+      <h1 className="sr-only">Free Tools: Artist Readiness Check, Stream Royalties Calculator and Event Profit Calculator</h1>
       <div className="border-b border-border bg-obsidian">
         <div className="container-drip flex items-end gap-4 pt-3">
           <div className="hidden shrink-0 pb-3 md:block">
