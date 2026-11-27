@@ -38,6 +38,9 @@ export function OrdersManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Shown above the list so it survives the card moving to another filter after a save.
+  const [notice, setNotice] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
@@ -77,6 +80,11 @@ export function OrdersManager() {
         </Tabs>
       </div>
       {error && <p className="text-sm text-red-400">{error}</p>}
+      {notice && (
+        <p role="status" className="rounded-lg border border-gold-500/40 bg-gold-500/10 px-4 py-2 text-sm text-gold-400">
+          {notice}
+        </p>
+      )}
       {loading ? (
         <p className="text-text-secondary">Loading...</p>
       ) : orders.length === 0 ? (
@@ -86,7 +94,15 @@ export function OrdersManager() {
       ) : (
         <div className="space-y-4">
           {orders.map((o) => (
-            <OrderCard key={o.id} order={o} onSaved={load} />
+            <OrderCard
+              key={o.id}
+              order={o}
+              onSaved={(m) => {
+                setNotice(m);
+                setTimeout(() => setNotice(null), 8000);
+                load();
+              }}
+            />
           ))}
         </div>
       )}
@@ -94,7 +110,7 @@ export function OrdersManager() {
   );
 }
 
-function OrderCard({ order, onSaved }: { order: Order; onSaved: () => void }) {
+function OrderCard({ order, onSaved }: { order: Order; onSaved: (message: string) => void }) {
   const d = order.details ?? {};
   const [when, setWhen] = useState("");
   const [meetVia, setMeetVia] = useState(d.meet_via ?? "");
@@ -129,8 +145,14 @@ function OrderCard({ order, onSaved }: { order: Order; onSaved: () => void }) {
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
     if (!res?.ok) return setMsg(data.error ?? "Couldn't save.");
-    setMsg(status === "scheduled" ? (data.emailed ? "Scheduled. Member emailed." : "Scheduled (email not sent).") : "Saved.");
-    onSaved();
+    const who = order.email ?? "member";
+    onSaved(
+      status === "scheduled"
+        ? data.emailed
+          ? `Scheduled. ${who} emailed.`
+          : `Scheduled, but the email to ${who} didn't send. Email them directly.`
+        : `Order marked ${status}.`,
+    );
   }
 
   return (
