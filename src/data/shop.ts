@@ -11,7 +11,7 @@ export const CONSULTATION = {
   /** Price of one 30-minute session; people can book up to `maxSessions` back to back. */
   pricePerSessionCents: 5000,
   sessionMinutes: 30,
-  maxSessions: 3,
+  maxSessions: 1,
   description:
     "One-on-one with JP. Event planning, venue deals, artist rollouts, promo strategy: bring your numbers and leave with a plan.",
   topics: [
