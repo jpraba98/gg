@@ -38,10 +38,10 @@ export async function sendWelcomeOnce(user: User) {
   if (optedIn) {
     paragraphs.push(
       role === "Artist"
-        ? "Dropping soon? Book a 1-hour consultation ($50/hr) and we'll map your rollout together."
+        ? "Dropping soon? Book a 30-minute consultation ($50) and we'll map your rollout together."
         : role.startsWith("Promoter")
-          ? "Planning a night? Book a 1-hour consultation ($50/hr) and we'll run your numbers and your venue deal together."
-          : "Want a plan built around you? Book a 1-hour consultation ($50/hr) any time.",
+          ? "Planning a night? Book a 30-minute consultation ($50) and we'll run your numbers and your venue deal together."
+          : "Want a plan built around you? Book a 30-minute consultation ($50) any time.",
     );
   }
   const msg = brandedEmail({

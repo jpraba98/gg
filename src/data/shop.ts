@@ -7,9 +7,11 @@
  */
 export const CONSULTATION = {
   item: "consultation",
-  name: "1-Hour Consultation",
-  pricePerHourCents: 5000,
-  maxHours: 3,
+  name: "30-Minute Consultation",
+  /** Price of one 30-minute session; people can book up to `maxSessions` back to back. */
+  pricePerSessionCents: 5000,
+  sessionMinutes: 30,
+  maxSessions: 3,
   description:
     "One-on-one with JP. Event planning, venue deals, artist rollouts, promo strategy: bring your numbers and leave with a plan.",
   topics: [
@@ -83,6 +85,14 @@ export const purchasableProducts = () =>
   shopProducts.filter((p) => p.available && typeof p.priceCents === "number");
 
 export const findProduct = (slug: string) => shopProducts.find((p) => p.slug === slug);
+
+/** 1 → "30 min", 2 → "1 hr", 3 → "1.5 hrs" */
+export const sessionLength = (sessions: number) => {
+  const mins = sessions * CONSULTATION.sessionMinutes;
+  if (mins < 60) return `${mins} min`;
+  const hrs = mins / 60;
+  return `${hrs} hr${hrs === 1 ? "" : "s"}`;
+};
 
 export const formatCad = (cents: number) =>
   `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;

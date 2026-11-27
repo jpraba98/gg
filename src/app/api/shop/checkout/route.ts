@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { CONSULTATION, findProduct } from "@/data/shop";
+import { CONSULTATION, findProduct, sessionLength } from "@/data/shop";
 import { findCustomer, getStripe } from "@/lib/stripe";
 import { getCurrentProfile } from "@/lib/supabase/profile";
 
@@ -27,22 +27,23 @@ export async function POST(req: NextRequest) {
   let metadata: Record<string, string>;
 
   if (body.kind === "consultation") {
-    const hours = Math.min(CONSULTATION.maxHours, Math.max(1, Math.round(Number(body.hours) || 1)));
+    // Number of back-to-back 30-minute sessions (body.sessions; body.hours kept for old clients).
+    const sessions = Math.min(CONSULTATION.maxSessions, Math.max(1, Math.round(Number(body.sessions ?? body.hours) || 1)));
     const topic = clip(body.topic, 80);
     const times = clip(body.times, 300);
     if (!topic || !times) {
       return NextResponse.json({ error: "Pick a topic and give us a few times that work for you." }, { status: 400 });
     }
     line = {
-      name: `${CONSULTATION.name} × ${hours} hr${hours > 1 ? "s" : ""}`,
+      name: `Consultation · ${sessionLength(sessions)}`,
       description: topic,
-      unitAmount: CONSULTATION.pricePerHourCents,
-      quantity: hours,
+      unitAmount: CONSULTATION.pricePerSessionCents,
+      quantity: sessions,
     };
     metadata = {
       kind: "consultation",
       item: "consultation",
-      quantity: String(hours),
+      quantity: String(sessions),
       topic,
       times,
       notes: clip(body.notes, 450),

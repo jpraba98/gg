@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 
-import { findProduct, formatCad } from "@/data/shop";
+import { findProduct, formatCad, sessionLength } from "@/data/shop";
 import { brandedEmail, sendEmail } from "@/lib/email";
 import { sendNotificationEmail } from "@/lib/notify";
 import { bestTier, getStripe } from "@/lib/stripe";
@@ -110,12 +110,12 @@ async function handleOrder(
   const paid = formatCad(amount);
   if (meta.kind === "consultation") {
     await sendNotificationEmail({
-      subject: `Paid consultation: ${quantity} hr — ${name || email}`,
+      subject: `Paid consultation: ${sessionLength(quantity)} — ${name || email}`,
       replyTo: email ?? undefined,
       lines: [
         `Name: ${name}`,
         `Email: ${email}`,
-        `Hours: ${quantity}`,
+        `Length: ${sessionLength(quantity)}`,
         `Paid: ${paid} CAD`,
         `Topic: ${meta.topic}`,
         `Times that work: ${meta.times}`,
@@ -128,7 +128,7 @@ async function handleOrder(
       const msg = brandedEmail({
         heading: "Your consultation is booked",
         paragraphs: [
-          `${name ? name.split(" ")[0] + ", you're" : "You're"} locked in for ${quantity} hour${quantity > 1 ? "s" : ""} (${paid} CAD). Topic: ${meta.topic}.`,
+          `${name ? name.split(" ")[0] + ", you're" : "You're"} locked in for a ${sessionLength(quantity)} consultation (${paid} CAD). Topic: ${meta.topic}.`,
           `You told us these times work: ${meta.times}. We'll email you within 24 hours to confirm the exact time and how we'll meet.`,
           "Bring your numbers, your links and your questions. The more we can see, the more we get done.",
         ],

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { findProduct, formatCad } from "@/data/shop";
+import { findProduct, formatCad, sessionLength } from "@/data/shop";
 import { createClient } from "@/lib/supabase/client";
 
 type Order = {
@@ -138,7 +138,7 @@ function OrderCard({ order, onSaved }: { order: Order; onSaved: () => void }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold text-white">
-            {isConsult ? `Consultation · ${order.quantity} hr${order.quantity > 1 ? "s" : ""}` : findProduct(order.item)?.name ?? order.item}
+            {isConsult ? `Consultation · ${sessionLength(order.quantity)}` : findProduct(order.item)?.name ?? order.item}
             <span className="ml-2 text-sm font-normal text-gold-400">{formatCad(order.amount_cents)}</span>
           </p>
           <p className="text-xs text-text-secondary">

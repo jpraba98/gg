@@ -220,7 +220,7 @@
 
         <div class="cta" id="cta">
           <p id="ctaMsg"></p>
-          <a class="btn" href="/services#consultation" target="_top">BOOK A CONSULTATION · $50/HR</a>
+          <a class="btn" href="/services#consultation" target="_top">BOOK A CONSULTATION · $50 / 30 MIN</a>
         </div>
 
         <div class="actions">
@@ -391,7 +391,7 @@
     const cta = $("cta");
     if(isFinite(m.be) && (beCap > 0.5 || m.profit < 0)){
       cta.classList.add("show");
-      $("ctaMsg").textContent = `You need ${m.be.toLocaleString()} people through the door. Book a 1-hour consultation and we'll go through your numbers, your venue deal and how to fill the room.`;
+      $("ctaMsg").textContent = `You need ${m.be.toLocaleString()} people through the door. Book a 30-minute consultation and we'll go through your numbers, your venue deal and how to fill the room.`;
     } else cta.classList.remove("show");
 
     if (window.dr6Report) window.dr6Report("event", {

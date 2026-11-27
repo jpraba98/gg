@@ -97,7 +97,7 @@ export const collabAddOns: PriceItem[] = [
 ];
 
 export const artistDevelopment: PriceItem[] = [
-  { name: "Consultation", price: "$50/hr" },
+  { name: "Consultation", price: "$50 / 30 min" },
   { name: "Social Media Management", price: "$1,000/wk" },
   { name: "SEO", price: "$150" },
   { name: "Email Blast", price: "$350" },

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BarChart3, CalendarClock, FileDown, Music2, Sparkles } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { findProduct, formatCad } from "@/data/shop";
+import { findProduct, formatCad, sessionLength } from "@/data/shop";
 import { createClient } from "@/lib/supabase/server";
 
 type Purchase = {
@@ -51,9 +51,9 @@ export async function MemberExtras({ userId }: { userId: string }) {
           <p className="mt-4 text-sm text-text-secondary">
             Nothing yet.{" "}
             <Link href="/services#consultation" className="text-gold-500 hover:underline">
-              Book a 1-hour consultation
+              Book a 30-minute consultation
             </Link>{" "}
-            ($50/hr).
+            ($50).
           </p>
         ) : (
           <ul className="mt-4 divide-y divide-border">
@@ -63,7 +63,7 @@ export async function MemberExtras({ userId }: { userId: string }) {
                 <li key={p.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                   <div className="min-w-0">
                     <p className="font-medium text-white">
-                      {p.kind === "consultation" ? `Consultation · ${p.quantity} hr${p.quantity > 1 ? "s" : ""}` : product?.name ?? p.item}
+                      {p.kind === "consultation" ? `Consultation · ${sessionLength(p.quantity)}` : product?.name ?? p.item}
                     </p>
                     <p className="text-xs text-text-secondary">
                       {date(p.created_at)} · {formatCad(p.amount_cents)}

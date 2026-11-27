@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { sessionLength } from "@/data/shop";
 import { brandedEmail, sendEmail } from "@/lib/email";
 import { getCurrentProfile } from "@/lib/supabase/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
     const msg = brandedEmail({
       heading: "Your consultation time is locked",
       paragraphs: [
-        `See you ${when} (Toronto time) for your ${order.quantity}-hour consultation.`,
+        `See you ${when} (Toronto time) for your ${sessionLength(order.quantity)} consultation.`,
         meetVia ? `Where: ${meetVia}` : "We'll send the call link before we start.",
         ...(note ? [note] : []),
         "Bring your numbers, your links and your questions.",

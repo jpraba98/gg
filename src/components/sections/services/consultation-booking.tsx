@@ -7,7 +7,7 @@ import { CalendarClock, CheckCircle2, FileDown, Lock } from "lucide-react";
 import { Container } from "@/components/shared/container";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CONSULTATION, formatCad, purchasableProducts } from "@/data/shop";
+import { CONSULTATION, formatCad, purchasableProducts, sessionLength } from "@/data/shop";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -30,10 +30,10 @@ async function startCheckout(body: object): Promise<string | null> {
   return null;
 }
 
-/** Services page: paid 1-hour consultations (and, once live, PDF downloads). */
+/** Services page: paid 30-minute consultations (and, once live, PDF downloads). */
 export function ConsultationBooking() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [hours, setHours] = useState(1);
+  const [sessions, setSessions] = useState(1);
   const [topic, setTopic] = useState("");
   const [times, setTimes] = useState("");
   const [notes, setNotes] = useState("");
@@ -53,7 +53,7 @@ export function ConsultationBooking() {
     if (times.trim().length < 6) return setError("Give us a few days and times that work for you.");
     setBusy("consult");
     setError(null);
-    const err = await startCheckout({ kind: "consultation", hours, topic, times, notes });
+    const err = await startCheckout({ kind: "consultation", sessions, topic, times, notes });
     if (err) {
       setError(err);
       setBusy(null);
@@ -69,12 +69,12 @@ export function ConsultationBooking() {
           <div>
             <p className="section-label-gold">Book &amp; Pay</p>
             <h2 className="mt-3 font-display text-4xl uppercase text-white sm:text-5xl">
-              1-Hour <span className="text-gold-500">Consultation</span>
+              30-Minute <span className="text-gold-500">Consultation</span>
             </h2>
             <p className="mt-4 max-w-md text-text-secondary">{CONSULTATION.description}</p>
             <ul className="mt-6 space-y-2 text-sm text-white">
               {[
-                `${formatCad(CONSULTATION.pricePerHourCents)} per hour, book up to ${CONSULTATION.maxHours} hours`,
+                `${formatCad(CONSULTATION.pricePerSessionCents)} per 30 minutes, book up to ${sessionLength(CONSULTATION.maxSessions)}`,
                 "Pay securely by card. Receipt by email",
                 "We confirm your exact time within 24 hours",
               ].map((t) => (
@@ -109,20 +109,20 @@ export function ConsultationBooking() {
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">How long?</p>
                   <div className="mt-2 grid grid-cols-3 gap-2">
-                    {Array.from({ length: CONSULTATION.maxHours }, (_, i) => i + 1).map((h) => (
+                    {Array.from({ length: CONSULTATION.maxSessions }, (_, i) => i + 1).map((h) => (
                       <button
                         key={h}
                         type="button"
-                        onClick={() => setHours(h)}
+                        onClick={() => setSessions(h)}
                         className={cn(
                           "rounded-lg border px-3 py-3 text-center transition-colors",
-                          hours === h
+                          sessions === h
                             ? "border-gold-500 bg-gold-500/10 text-gold-400"
                             : "border-border text-text-secondary hover:border-gold-500/50",
                         )}
                       >
-                        <span className="block font-display text-2xl">{h} HR</span>
-                        <span className="text-xs">{formatCad(CONSULTATION.pricePerHourCents * h)}</span>
+                        <span className="block whitespace-nowrap font-display text-xl sm:text-2xl">{sessionLength(h).toUpperCase()}</span>
+                        <span className="text-xs">{formatCad(CONSULTATION.pricePerSessionCents * h)}</span>
                       </button>
                     ))}
                   </div>
@@ -170,7 +170,7 @@ export function ConsultationBooking() {
                 {error && <p className="text-sm text-red-400">{error}</p>}
                 <Button type="submit" variant="gold" size="lg" className="w-full" disabled={busy !== null}>
                   <CalendarClock className="mr-2 h-4 w-4" aria-hidden="true" />
-                  {busy ? "Opening secure checkout..." : `Book & Pay ${formatCad(CONSULTATION.pricePerHourCents * hours)}`}
+                  {busy ? "Opening secure checkout..." : `Book & Pay ${formatCad(CONSULTATION.pricePerSessionCents * sessions)}`}
                 </Button>
                 <p className="text-center text-xs text-text-secondary">
                   Rather talk first? Use the inquiry form below. No payment needed.
