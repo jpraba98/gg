@@ -14,11 +14,17 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { bookingSchema, type BookingFormValues } from "@/lib/schemas";
 import { allServiceNames, budgetRanges } from "@/data/services";
+import { Turnstile } from "@/components/shared/turnstile";
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export function BookingForm() {
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [presetService, setPresetService] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  // Bumped after each failed send to load a fresh challenge (tokens are single-use).
+  const [turnstileKey, setTurnstileKey] = useState(0);
 
   const {
     register,
@@ -45,18 +51,33 @@ export function BookingForm() {
   const serviceInterest = watch("serviceInterest") || presetService;
   const budgetRange = watch("budgetRange");
 
+  function resetTurnstile() {
+    setTurnstileToken(null);
+    setTurnstileKey((k) => k + 1);
+  }
+
   async function onSubmit(values: BookingFormValues) {
     setServerError(null);
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setServerError("Please complete the verification check above the button.");
+      return;
+    }
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, turnstileToken }),
       });
+      if (res.status === 403) {
+        setServerError("Verification failed. Please complete the check again and resubmit.");
+        resetTurnstile();
+        return;
+      }
       if (!res.ok) throw new Error("Request failed");
       setSubmitted(true);
     } catch {
       setServerError("Something went wrong. Please try again or email us directly.");
+      resetTurnstile();
     }
   }
 
@@ -162,6 +183,10 @@ export function BookingForm() {
             <Textarea id="message" {...register("message")} />
             {errors.message && <p className="text-xs text-red-400">{errors.message.message}</p>}
           </div>
+
+          {TURNSTILE_SITE_KEY && (
+            <Turnstile key={turnstileKey} siteKey={TURNSTILE_SITE_KEY} onToken={setTurnstileToken} />
+          )}
 
           {serverError && <p className="text-sm text-red-400">{serverError}</p>}
 
